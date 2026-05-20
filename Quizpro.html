@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Service Importance Quiz</title>
+  <style>
+    /* Reset and Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Quiz Container / Card Layout */
+    .quiz-card {
+      background-color: #1a365d; /* Deep Navy Blue */
+      color: #ffffff;
+      width: 100%;
+      max-width: 550px;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 25px rgba(26, 54, 93, 0.25); /* Soft, deep shadow */
+      transition: all 0.3s ease;
+    }
+
+    /* Header & Score Tracker */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #2a4365;
+      padding-bottom: 15px;
+      margin-bottom: 25px;
+    }
+
+    .quiz-header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #90cdf4; /* Light blue accent */
+    }
+
+    .score-tracker {
+      background-color: #2a4365;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    /* Input & Universal Utility Elements */
+    .input-group {
+      margin: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-group label {
+      font-size: 1.1rem;
+      color: #90cdf4;
+    }
+
+    .input-group input {
+      padding: 12px;
+      border-radius: 6px;
+      border: 2px solid #4a5568;
+      background-color: #2d3748;
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #3182ce;
+    }
+
+    /* Question Styles */
+    .question-text {
+      font-size: 1.2rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    /* Options / Buttons */
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background-color: #2d3748;
+      color: #ffffff;
+      border: 2px solid #4a5568;
+      border-radius: 8px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+      width: 100%;
+    }
+
+    .option-btn:hover:not([disabled]) {
+      background-color: #4a5568;
+      border-color: #718096;
+    }
+
+    /* Feedback Utility Classes */
+    .option-btn.correct {
+      background-color: #38a169 !important; /* Vibrant Green */
+      border-color: #2f855a !important;
+    }
+
+    .option-btn.wrong {
+      background-color: #e53e3e !important; /* Vibrant Red */
+      border-color: #c53030 !important;
+    }
+
+    .option-btn[disabled] {
+      cursor: not-allowed;
+    }
+
+    /* Action Buttons */
+    .action-container {
+      margin-top: 25px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .primary-btn {
+      background-color: #3182ce;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.2s;
+      width: 100%;
+    }
+
+    .primary-btn:hover {
+      background-color: #2b6cb0;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    /* Results Screen & Leaderboard Styling */
+    .results-screen {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .results-screen h2 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+      color: #90cdf4;
+    }
+
+    .leaderboard {
+      background-color: #2a4365;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    .leaderboard h3 {
+      text-align: center;
+      margin-bottom: 12px;
+      color: #f6e05e; /* Gold color */
+    }
+
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid #4a5568;
+      font-size: 1.1rem;
+    }
+
+    .leaderboard-row.player-row {
+      background-color: #3182ce;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .leaderboard-row:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-card">
+    
+    <!-- SECTION 1: Lobby / Joining Screen -->
+    <div id="lobby-screen">
+      <div class="quiz-header">
+        <h1>Join the Quiz Arena</h1>
+      </div>
+      <p>Enter your details to register for the live Customer Service Importance game.</p>
+      <div class="input-group">
+        <label for="username">Your Name:</label>
+        <input type="text" id="username" placeholder="e.g. Alex Smith" autocomplete="off">
+      </div>
+      <button id="join-btn" class="primary-btn">Join Game</button>
+    </div>
+
+    <!-- SECTION 2: Official Start Screen -->
+    <div id="start-screen" class="hide">
+      <div class="quiz-header">
+        <h1>Welcome, <span id="player-welcome">Player</span>!</h1>
+      </div>
+      <p style="margin-bottom: 25px; line-height: 1.6;">You have successfully joined the game session. Get ready to test your knowledge on customer retention, active listening, and brand value.</p>
+      <button id="start-btn" class="primary-btn">Start Game 🎮</button>
+    </div>
+
+    <!-- SECTION 3: Active Quiz UI -->
+    <div id="quiz-body" class="hide">
+      <div class="quiz-header">
+        <h1 id="question-number">Question 1 of 6</h1>
+        <div class="score-tracker">Score: <span id="current-score">0</span></div>
+      </div>
+      
+      <div class="question-text" id="question-text">
+        Loading question...
+      </div>
+
+      <div class="options-container" id="options-container">
+        <!-- Buttons generated dynamically by JS -->
+      </div>
+
+      <div class="action-container">
+        <button id="next-btn" class="primary-btn hide" style="width: auto;">Next Question</button>
+      </div>
+    </div>
+
+    <!-- SECTION 4: End Game Results & Top 3 Winners UI -->
+    <div id="results-container" class="results-screen hide">
+      <h2>🏆 Final Leaderboard 🏆</h2>
+      
+      <div class="leaderboard">
+        <h3>Top 3 Winners 🎉</h3>
+        <div id="leaderboard-list">
+          <!-- Dynamic Leaderboard Placements -->
+        </div>
+      </div>
+
+      <button id="restart-btn" class="primary-btn">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    // Comprehensive Quiz Data (Question 1 is the user readiness verification)
+    const quizData = [
+      {
+        question: "Are you ready to test your customer service skills?",
+        answers: [
+          { text: "Yes, let's do this! 🔥", correct: true },
+          { text: "Absolutely! 🚀", correct: true },
+          { text: "I was born ready! 😎", correct: true },
+          { text: "Wait, let me think... 🤔", correct: true }
+        ]
+      },
+      {
+        question: "Why is excellent customer service vital for business growth?",
+        answers: [
+          { text: "It reduces overall production costs automatically.", correct: false },
+          { text: "It builds customer retention and word-of-mouth referrals.", correct: true },
+          { text: "It allows companies to eliminate marketing budgets entirely.", correct: false },
+          { text: "It replaces the need for high-quality products.", correct: false }
+        ]
+      },
+      {
+        question: "What is the long-term impact of a single bad customer service experience?",
+        answers: [
+          { text: "Customers immediately forget it within 24 hours.", correct: false },
+          { text: "It usually has zero impact on online brand reputation.", correct: false },
+          { text: "It often drives customers directly to a competitor.", correct: true },
+          { text: "It guarantees legal action from the customer.", correct: false }
+        ]
+      },
+      {
+        question: "Which of the following best defines 'Customer Lifetime Value' (CLV)?",
+        answers: [
+          { text: "The total net profit a business makes from a single customer over time.", correct: true },
+          { text: "The amount of money spent on an advertising campaign.", correct: false },
+          { text: "The time it takes to resolve a support ticket.", correct: false },
+          { text: "The cost of acquiring one new customer.", correct: false }
+        ]
+      },
+      {
+        question: "When a customer is visibly frustrated, what is the best first step?",
+        answers: [
+          { text: "Explain company policies clearly before listening.", correct: false },
+          { text: "Transfer them instantly to an automated chatbot.", correct: false },
+          { text: "Listen actively, empathize, and validate their issue.", correct: true },
+          { text: "Offer an immediate refund without finding out what happened.", correct: false }
+        ]
+      },
+      {
+        question: "How does happy customer service staff influence a business?",
+        answers: [
+          { text: "They tend to increase customer wait times.", correct: false },
+          { text: "They create better customer experiences, boosting loyalty.", correct: true },
+          { text: "They eliminate the need for manager supervision.", correct: false },
+          { text: "They make the business immune to economic recessions.", correct: false }
+        ]
+      }
+    ];
+
+    // DOM Elements
+    const lobbyScreen = document.getElementById('lobby-screen');
+    const usernameInput = document.getElementById('username');
+    const joinBtn = document.getElementById('join-btn');
+
+    const startScreen = document.getElementById('start-screen');
+    const playerWelcome = document.getElementById('player-welcome');
+    const startBtn = document.getElementById('start-btn');
+
+    const quizBody = document.getElementById('quiz-body');
+    const questionNumberEl = document.getElementById('question-number');
+    const currentScoreEl = document.getElementById('current-score');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainerEl = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    
+    const resultsContainer = document.getElementById('results-container');
+    const leaderboardList = document.getElementById('leaderboard-list');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // App State Variables
+    let playerName = "Player";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    
+    // Audio Processing State
+    let audioCtx = null;
+    let bgMusicInterval = null;
+    let corporateBeatStep = 0;
+
+    // --- Web Audio API Engine ---
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Individual standard sound effect synthesizers
+    function playTone(freq, type, duration, volume = 0.15) {
+      if (!audioCtx) return;
+      try {
+        let osc = audioCtx.createOscillator();
+        let gainNode = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        
+        gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) { console.log(e); }
+    }
+
+    // Instantly handles option response clicks
+    function playChime(isCorrect) {
+      if (isCorrect) {
+        playTone(523.25, 'sine', 0.12, 0.2); // C5
+        setTimeout(() => playTone(659.25, 'sine', 0.12, 0.2), 80); // E5
+        setTimeout(() => playTone(783.99, 'sine', 0.25, 0.2), 160); // G5
+      } else {
+        playTone(170, 'triangle', 0.2, 0.25);
+        setTimeout(() => playTone(120, 'triangle', 0.25, 0.25), 120);
+      }
+    }
+
+    // Dynamic looping upbeat track rhythm structure
+    function startCorporateBackgroundMusic() {
+      if (bgMusicInterval) return; // Prevent double trigger layers
+      
+      // Upbeat corporate major scale patterns (A-major / F#-minor base)
+      const corporateMelody = [440.00, 493.88, 554.37, 659.25, 554.37, 493.88, 440.00, 554.37];
+      
+      bgMusicInterval = setInterval(() => {
+        if (!audioCtx) return;
+        
+        // Step tracker tracking a crisp 120 BPM tempo step
+        let currentNote = corporateMelody[corporateBeatStep % corporateMelody.length];
+        
+        // Every even step, drop a subtle bass/synth dynamic note
+        if (corporateBeatStep % 2 === 0) {
+          playTone(currentNote, 'sine', 0.15, 0.04); 
+        }
+        // Every 4th beat, trigger a crisp modern hi-hat sound effect
+        if (corporateBeatStep % 4 === 2) {
+          playTone(800, 'triangle', 0.03, 0.015);
+        }
+        
+        corporateBeatStep++;
+      }, 250); // Four-on-the-floor pacing
+    }
+
+    function stopCorporateBackgroundMusic() {
+      if (bgMusicInterval) {
+        clearInterval(bgMusicInterval);
+        bgMusicInterval = null;
+      }
+    }
+
+    function playVictoryMelody() {
+      const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 783.99, 1046.50];
+      const rhythms = [140, 140, 140, 140, 140, 140, 400];
+      let timeAccumulator = 0;
+
+      notes.forEach((note, index) => {
+        setTimeout(() => {
+          playTone(note, 'sine', rhythms[index] / 1000, 0.2);
+        }, timeAccumulator);
+        timeAccumulator += rhythms[index];
+      });
+    }
+
+    // --- Application Workflow Logic ---
+
+    // 1. Join Button Action
+    joinBtn.addEventListener('click', () => {
+      const value = usernameInput.value.trim();
+      if (value === "") {
+        alert("Please enter a name to join the game arena!");
+        return;
+      }
+      playerName = value;
+      playerWelcome.innerText = playerName;
+      
+      initAudio(); 
+      startCorporateBackgroundMusic(); // Music officially engages instantly upon lobby completion
+
+      lobbyScreen.classList.add('hide');
+      startScreen.classList.remove('hide');
+    });
+
+    // 2. Start Game Button Action
+    startBtn.addEventListener('click', () => {
+      initAudio();
+      playTone(587.33, 'sine', 0.15);
+      startScreen.classList.add('hide');
+      quizBody.classList.remove('hide');
+      startQuiz();
+    });
+
+    // Setup active states
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      currentScoreEl.innerText = score;
+      resultsContainer.classList.add('hide');
+      quizBody.classList.remove('hide');
+      nextBtn.classList.add('hide');
+      showQuestion();
+    }
+
+    // Load active index parameters
+    function showQuestion() {
+      resetOptionsState();
+      
+      const currentQuestion = quizData[currentQuestionIndex];
+      questionNumberEl.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+      questionTextEl.innerText = currentQuestion.question;
+
+      currentQuestion.answers.forEach(answer => {
+        const button = document.createElement('button');
+        button.innerText = answer.text;
+        button.classList.add('option-btn');
+        
+        if (answer.correct) {
+          button.dataset.correct = answer.correct;
+        }
+        
+        button.addEventListener('click', selectAnswer);
+        optionsContainerEl.appendChild(button);
+      });
+    }
+
+    function resetOptionsState() {
+      nextBtn.classList.add('hide');
+      while (optionsContainerEl.firstChild) {
+        optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+      }
+    }
+
+    // Check interaction status
+    function selectAnswer(e) {
+      const selectedButton = e.target;
+      const isCorrect = selectedButton.dataset.correct === "true";
+
+      playChime(isCorrect);
+
+      if (isCorrect) {
+        selectedButton.classList.add('correct');
+        // Skips adding points for Question 1 ("Are you ready?")
+        if (currentQuestionIndex > 0) {
+          score++;
+          currentScoreEl.innerText = score;
+        }
+      } else {
+        selectedButton.classList.add('wrong');
+      }
+
+      Array.from(optionsContainerEl.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+          button.classList.add('correct');
+        }
+        button.disabled = true;
+      });
+
+      nextBtn.classList.remove('hide');
+    }
+
+    // Handle button routing
+    nextBtn.addEventListener('click', () => {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    // Stop loops, display scoreboard
+    function showResults() {
+      stopCorporateBackgroundMusic();
+      quizBody.classList.add('hide');
+      resultsContainer.classList.remove('hide');
+      
+      playVictoryMelody();
+
+      // Mock Participants Data (Max score is 5 points)
+      const participants = [
+        { name: "Emma Watson 🚀", score: 5 },
+        { name: "John Doe 💡", score: 4 },
+        { name: "Sarah Connor ⚡", score: 3 },
+        { name: "Bruce Wayne 🦇", score: 2 },
+        { name: playerName, score: score, isPlayer: true }
+      ];
+
+      // Sort and filter top 3 winners
+      participants.sort((a, b) => b.score - a.score);
+      const topThree = participants.slice(0, 3);
+      
+      leaderboardList.innerHTML = "";
+      const dynamicMedals = ["🥇 1st Place", "🥈 2nd Place", "🥉 3rd Place"];
+
+      topThree.forEach((participant, idx) => {
+        const row = document.createElement('div');
+        row.classList.add('leaderboard-row');
+        if (participant.isPlayer) {
+          row.classList.add('player-row');
+        }
+        
+        row.innerHTML = `
+          <span>${dynamicMedals[idx]}: ${participant.name}</span>
+          <span>${participant.score} / 5 pts</span>
+        `;
+        leaderboardList.appendChild(row);
+      });
+    }
+
+    // Replay interaction
+    restartBtn.addEventListener('click', () => {
+      initAudio();
+      startCorporateBackgroundMusic();
+      startQuiz();
+    });
+  </script>
+</body>
+</html>
